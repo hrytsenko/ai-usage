@@ -11,7 +11,7 @@
 
 ### Shared model
 
-`model.py` holds the types that collectors and reporters share. It describes agents and their usage, not how a collector gets them.
+`model.py` holds the types that collectors and reporters share. It describes agents and their usage, not how a collector gets them. It also names their statuses, a failure's included, and reporters show those names as they are.
 
 ### Independent collectors
 
@@ -19,7 +19,7 @@ Collectors must be independent. When different agents report status or quotas th
 
 ### Independent reporters
 
-Reporters must be independent. When different formats present usages the same way, such as the `error` status for a failure, treat it as a coincidence and don't share code between their reporters. Reporters report every usage they're given; choosing which ones to report, such as hiding absent agents, belongs to the app.
+Reporters must be independent. When different formats present usages the same way, such as listing the session window before the week, treat it as a coincidence and don't share code between their reporters. Reporters report every usage they're given; choosing which ones to report, such as hiding absent agents, belongs to the app.
 
 ### Realistic CLI output in collector tests
 

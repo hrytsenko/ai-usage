@@ -57,7 +57,6 @@ class TableReporter:
 
     WINDOWS = ("session", "week")  # usage attributes, in display order
     BAR_WIDTH = 20
-    FAILED_STATUS = "error"  # the status shown for a Failure
     WIDTH = 1000  # wide enough for any row, so rich never wraps one; a narrower terminal wraps the lines itself
 
     STATUS_COLORS: ClassVar = {Status.ABSENT: "bright_black", Status.LOGGED_OUT: "yellow"}
@@ -79,7 +78,7 @@ class TableReporter:
                       box=None, pad_edge=False)
         for u in usages:
             if isinstance(u, Failure):
-                table.add_row(u.name, Text(self.FAILED_STATUS, "red"))
+                table.add_row(u.name, Text(u.STATUS, "red"))
                 continue
             agent = u.agent
             status = Text(agent.status, self.STATUS_COLORS.get(agent.status, ""))

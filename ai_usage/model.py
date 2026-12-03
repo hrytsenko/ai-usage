@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from typing import ClassVar
 
 
 class Status(StrEnum):
@@ -16,7 +17,7 @@ class Status(StrEnum):
 
 @dataclass
 class Agent:
-    """The agent as its collector detected it."""
+    """An agent and what detection found about it."""
 
     name: str
     status: Status
@@ -27,18 +28,18 @@ class Agent:
 class Quota:
     """One rate-limit window."""
 
-    left: int  # percent of the limit left: 0 = exhausted, 100 = untouched
-    reset: datetime | None  # in UTC
+    left: int  # percent of the limit left
+    reset: datetime | None  # when the window resets, in UTC
 
     @classmethod
     def of(cls, left, reset):
-        """Make a Quota from a raw percent left, rounded to an int within 0..100."""
+        """Make a Quota from a raw percent left."""
         return cls(max(0, min(100, round(left))), reset)
 
 
 @dataclass
 class Usage:
-    """The agent and its session (5-hour) and weekly quotas (None when not read or not reported)."""
+    """An agent and its session (5-hour) and weekly quotas."""
 
     agent: Agent
     session: Quota | None = None
@@ -47,13 +48,15 @@ class Usage:
 
 @dataclass
 class Failure:
-    """The agent's quotas couldn't be collected."""
+    """Replaces an agent's Usage when collecting it raised."""
+
+    STATUS: ClassVar = "error"  # reported in place of the agent's status
 
     name: str
     reason: str
 
     @classmethod
     def of(cls, name, error):
-        """Make the Failure of an error, keeping the first line of its message."""
+        """Make a Failure for an error."""
         text = str(error).strip()
         return cls(name, text.splitlines()[0] if text else type(error).__name__)

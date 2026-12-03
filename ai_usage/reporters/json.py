@@ -8,14 +8,12 @@ from ..model import Failure
 class JsonReporter:
     """Reports usages as JSON."""
 
-    FAILED = "error"  # the status reported for a Failure
-
     def report(self, usages):
         """Report usages as JSON."""
         out = {}
         for u in usages:
             if isinstance(u, Failure):
-                out[u.name] = {"status": self.FAILED, "error": u.reason}
+                out[u.name] = {"status": u.STATUS, "error": u.reason}
                 continue
             entry = {"status": u.agent.status}
             if u.agent.usable:
