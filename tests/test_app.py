@@ -8,16 +8,18 @@ import unittest
 from unittest import mock
 
 from ai_usage import app
-from ai_usage.model import Agent, Status, Usage
+from ai_usage.model import Agent, Failure, Status, Usage
 
 ABSENT = Usage(Agent("Codex", Status.ABSENT, usable=False))
 INSTALLED = Usage(Agent("Antigravity", Status.INSTALLED, usable=True))
+FAILED = Failure("Claude Code", "timed out")
 
 
 class Collector:
-    """A collector that returns a fixed usage."""
+    """A collector fixture."""
 
     def __init__(self, usage):
+        self.NAME = usage.name if isinstance(usage, Failure) else usage.agent.name
         self.usage = usage
 
     def collect(self):
@@ -49,11 +51,11 @@ class AppTest(unittest.TestCase):
     def test_absent_shown_with_all(self):
         self.assertEqual(run([ABSENT, INSTALLED], "--all"), (0, ["Codex", "Antigravity"], ""))
 
-    def test_none_found(self):
-        code, agents, stderr = run([ABSENT])
+    def test_failure_reason(self):
+        self.assertEqual(run([FAILED, INSTALLED]), (1, ["Claude Code", "Antigravity"], "ai-usage: Claude Code: timed out\n"))
 
-        self.assertEqual((code, agents), (0, []))
-        self.assertIn("no agents found", stderr)
+    def test_none_installed(self):
+        self.assertEqual(run([ABSENT]), (0, [], "ai-usage: no agents installed\n"))
 
 
 if __name__ == "__main__":

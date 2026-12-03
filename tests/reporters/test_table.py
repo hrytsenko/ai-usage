@@ -1,8 +1,9 @@
 """The table reported by TableReporter."""
 
-import contextlib
 import io
 import unittest
+
+from rich.console import Console
 
 from ai_usage.reporters import TableReporter
 
@@ -19,30 +20,22 @@ Antigravity  absent
 
 FAILURE_TABLE = """\
 AGENT  STATUS  WINDOW  QUOTA  LEFT  LEVEL  RESET
-Codex  error   timed out
+Codex  error
 """
 
-
-def render(usages, colors):
-    reporter = TableReporter(colors, TableReporter.Resets(NOW, LOCAL))
+def render(usages):
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
-        reporter.report(usages)
-    return out.getvalue()
+    reporter = TableReporter(Console(file=out, width=TableReporter.WIDTH, color_system=None), TableReporter.Resets(NOW, LOCAL))
+    reporter.report(usages)
+    return "".join(line.rstrip() + "\n" for line in out.getvalue().splitlines())
 
 
 class TableReporterTest(unittest.TestCase):
     def test_usages(self):
-        self.assertEqual(render(USAGE_EXAMPLE, TableReporter.Colors(enabled=False)), USAGE_TABLE)
-
-    def test_usages_colored(self):
-        colored = render(USAGE_EXAMPLE, TableReporter.Colors(enabled=True))
-
-        self.assertIn("\x1b[", colored)
-        self.assertEqual(TableReporter.Colors.strip(colored), USAGE_TABLE)
+        self.assertEqual(render(USAGE_EXAMPLE), USAGE_TABLE)
 
     def test_failure(self):
-        self.assertEqual(render(FAILURE_EXAMPLE, TableReporter.Colors(enabled=False)), FAILURE_TABLE)
+        self.assertEqual(render(FAILURE_EXAMPLE), FAILURE_TABLE)
 
 
 if __name__ == "__main__":
